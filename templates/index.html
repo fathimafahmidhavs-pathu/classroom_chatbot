@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f3ed">
+  <title>Classroom | Student assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light; --ink: #202b25; --muted: #78827b; --paper: #f2f3ed; --green: #214f3a; --lime: #d7ed84; }
+    * { box-sizing: border-box; }
+    body { font-family: "DM Sans", sans-serif; color: var(--ink); background: var(--paper); }
+    h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
+    .workspace { background-image: radial-gradient(#d8ddd3 0.7px, transparent 0.7px); background-size: 19px 19px; }
+    .message-in { animation: rise-in 220ms ease-out both; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .scrollbar-none { scrollbar-width: none; }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="mx-auto flex min-h-screen max-w-[1500px] bg-white shadow-[0_20px_80px_rgba(27,42,32,0.08)]">
+    <aside class="hidden w-[268px] shrink-0 flex-col border-r border-[#e9ece5] bg-[#fbfcf9] px-5 py-6 md:flex">
+      <a href="/" class="brand flex items-center gap-3 text-[17px] font-extrabold tracking-[-0.4px] text-[#213b2d]">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#214f3a] text-[#d7ed84]">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5c2.8-.9 5.5-.3 8 1.7 2.5-2 5.2-2.6 8-1.7v12c-2.8-.9-5.5-.3-8 1.7-2.5-2-5.2-2.6-8-1.7v-12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7.2v12" stroke="currentColor" stroke-width="1.7"/></svg>
+        </span>
+        classroom
+      </a>
+
+      <div class="mt-11">
+        <p class="px-2 text-[10px] font-bold uppercase tracking-[1.7px] text-[#9aa39b]">Workspace</p>
+        <div class="mt-3 flex items-center gap-3 rounded-xl bg-[#edf1e9] px-3 py-3 text-sm font-semibold text-[#294533]">
+          <span class="grid h-8 w-8 place-items-center rounded-lg bg-white text-[#467256]">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          Student assistant
+          <span class="ml-auto h-1.5 w-1.5 rounded-full bg-[#70a47a]"></span>
+        </div>
+      </div>
+
+      <div class="mt-10">
+        <div class="flex items-center justify-between px-2">
+          <p class="text-[10px] font-bold uppercase tracking-[1.7px] text-[#9aa39b]">Your classes</p>
+          <span class="text-[11px] font-semibold text-[#98a097]">{{ class_counts|length }}</span>
+        </div>
+        <div class="mt-3 space-y-1">
+          {% for class_name, count in class_counts.items() %}
+          <div class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[#526057]">
+            <span class="h-2 w-2 rounded-full {% if loop.index == 1 %}bg-[#83a969]{% else %}bg-[#e29a68]{% endif %}"></span>
+            <span>{{ class_name }}</span>
+            <span class="ml-auto text-xs text-[#9aa39b]">{{ count }} students</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mt-auto rounded-2xl bg-[#e8eee4] p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-[1.5px] text-[#6f7d70]">Data loaded</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-[#54785a]"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <p class="mt-2 brand text-2xl font-bold tracking-[-1px] text-[#274a34]">{{ total_students }} <span class="text-sm font-semibold tracking-normal text-[#718074]">students</span></p>
+        <p class="mt-1 text-xs leading-5 text-[#788579]">Information from your class records</p>
+      </div>
+    </aside>
+
+    <main class="workspace flex min-h-screen min-w-0 flex-1 flex-col">
+      <header class="flex h-[72px] shrink-0 items-center justify-between border-b border-[#e4e8df] bg-white/90 px-5 sm:px-8">
+        <div class="flex items-center gap-3">
+          <div class="grid h-9 w-9 place-items-center rounded-xl bg-[#214f3a] text-[#d7ed84] md:hidden">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5c2.8-.9 5.5-.3 8 1.7 2.5-2 5.2-2.6 8-1.7v12c-2.8-.9-5.5-.3-8 1.7-2.5-2-5.2-2.6-8-1.7v-12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7.2v12" stroke="currentColor" stroke-width="1.7"/></svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold text-[#29382e]">Student assistant</h1>
+            <p class="mt-0.5 text-[11px] text-[#8a948c]">Your class data, at a glance</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 rounded-full border border-[#e5e9e1] bg-white px-3 py-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#76a879]"></span>
+          <span class="text-[11px] font-semibold text-[#647168]">Local workspace</span>
+        </div>
+      </header>
+
+      <section id="conversation" class="scrollbar-none flex-1 overflow-y-auto px-4 py-8 sm:px-8 sm:py-12" aria-label="Conversation" aria-live="polite">
+        <div class="mx-auto flex w-full max-w-[760px] flex-col gap-7">
+          <div class="message-in flex items-start gap-3 sm:gap-4">
+            <div class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#214f3a] text-[#d7ed84] shadow-sm">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v2m0 13v2m8.5-8.5h-2m-13 0h-2m13.5-6-1.4 1.4M8.4 15.6 7 17m10 0-1.4-1.4M8.4 8.4 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <div class="min-w-0 pt-1">
+              <p class="text-xs font-bold text-[#44544a]">Classroom assistant <span class="ml-1 font-normal text-[#a0a9a0]">just now</span></p>
+              <div class="mt-3 rounded-r-2xl rounded-bl-2xl border border-[#e6e9e2] bg-white px-5 py-4 shadow-[0_3px_14px_rgba(35,51,39,0.035)] sm:px-6 sm:py-5">
+                <h2 class="brand text-[19px] font-bold leading-7 tracking-[-0.4px] text-[#25372a] sm:text-[21px]">A little help with your class data?</h2>
+                <p class="mt-2 max-w-[540px] text-sm leading-6 text-[#748076]">Ask me about student marks, names, or where someone is from. I’ll find the answer in your class records.</p>
+                <div class="mt-5 flex flex-wrap gap-2" id="suggestions">
+                  <button type="button" data-prompt="Who has the highest marks in Class A?" class="rounded-lg border border-[#e6eae2] bg-[#fbfcf9] px-3 py-2 text-left text-xs font-medium text-[#58675c] transition hover:border-[#afc19f] hover:bg-[#f2f6ec]">Who has the highest marks?</button>
+                  <button type="button" data-prompt="Show me the students from Kottayam." class="rounded-lg border border-[#e6eae2] bg-[#fbfcf9] px-3 py-2 text-left text-xs font-medium text-[#58675c] transition hover:border-[#afc19f] hover:bg-[#f2f6ec]">Students from Kottayam</button>
+                  <button type="button" data-prompt="What are the average marks for Class B?" class="rounded-lg border border-[#e6eae2] bg-[#fbfcf9] px-3 py-2 text-left text-xs font-medium text-[#58675c] transition hover:border-[#afc19f] hover:bg-[#f2f6ec]">Class B average marks</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="messages" class="flex flex-col gap-7"></div>
+        </div>
+      </section>
+
+      <footer class="shrink-0 px-4 pb-5 sm:px-8 sm:pb-7">
+        <form id="chat-form" class="mx-auto max-w-[760px]">
+          <div class="rounded-2xl border border-[#dfe5dc] bg-white p-2 shadow-[0_8px_24px_rgba(35,51,39,0.07)] transition focus-within:border-[#a6b99f] focus-within:shadow-[0_8px_26px_rgba(35,51,39,0.1)]">
+            <label for="message" class="sr-only">Your message</label>
+            <textarea id="message" name="message" rows="1" maxlength="1000" placeholder="Ask about your students..." class="max-h-32 min-h-12 w-full resize-none bg-transparent px-3 py-3 text-sm leading-6 text-[#29382e] outline-none placeholder:text-[#a4aca4]" required></textarea>
+            <div class="flex items-center justify-between px-1 pb-1">
+              <span class="pl-2 text-[10px] text-[#a1aaa1]">Answers are based on your class records</span>
+              <button id="send-button" type="submit" aria-label="Send message" title="Send message" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#214f3a] text-white transition hover:bg-[#173c2b] disabled:cursor-not-allowed disabled:opacity-45">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="mt-2 text-center text-[10px] text-[#9aa39b]">Student information is handled locally by this app.</p>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const form = document.querySelector("#chat-form");
+    const input = document.querySelector("#message");
+    const sendButton = document.querySelector("#send-button");
+    const messages = document.querySelector("#messages");
+    const conversation = document.querySelector("#conversation");
+
+    function addMessage(role, text, isError = false) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `message-in flex ${role === "user" ? "justify-end" : "items-start gap-3 sm:gap-4"}`;
+
+      if (role === "assistant") {
+        const icon = document.createElement("div");
+        icon.className = "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#214f3a] text-[#d7ed84]";
+        icon.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v2m0 13v2m8.5-8.5h-2m-13 0h-2m13.5-6-1.4 1.4M8.4 15.6 7 17m10 0-1.4-1.4M8.4 8.4 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg>';
+        wrapper.append(icon);
+      }
+
+      const body = document.createElement("div");
+      body.className = role === "user" ? "max-w-[85%] rounded-l-2xl rounded-br-2xl bg-[#214f3a] px-4 py-3 text-sm leading-6 text-white sm:max-w-[75%]" : "min-w-0 max-w-[85%] pt-1 sm:max-w-[75%]";
+
+      if (role === "assistant") {
+        const label = document.createElement("p");
+        label.className = "text-xs font-bold text-[#44544a]";
+        label.textContent = "Classroom assistant";
+        const answer = document.createElement("p");
+        answer.className = `mt-2 whitespace-pre-wrap text-sm leading-6 ${isError ? "text-[#a3473b]" : "text-[#536157]"}`;
+        answer.textContent = text;
+        body.append(label, answer);
+      } else {
+        body.textContent = text;
+      }
+
+      wrapper.append(body);
+      messages.append(wrapper);
+      conversation.scrollTop = conversation.scrollHeight;
+      return wrapper;
+    }
+
+    async function sendMessage(text) {
+      const message = text.trim();
+      if (!message || sendButton.disabled) return;
+      addMessage("user", message);
+      input.value = "";
+      input.style.height = "auto";
+      sendButton.disabled = true;
+      const pending = addMessage("assistant", "Thinking...");
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const result = await response.json();
+        pending.remove();
+        if (!response.ok) throw new Error(result.error || "Something went wrong. Please try again.");
+        addMessage("assistant", result.answer);
+      } catch (error) {
+        pending.remove();
+        addMessage("assistant", error.message || "Unable to reach the assistant. Please try again.", true);
+      } finally {
+        sendButton.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 128)}px`;
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.prompt;
+        form.requestSubmit();
+      });
+    });
+  </script>
+</body>
+</html>
